@@ -232,7 +232,7 @@ contains
 #if (PETSC_VERSION_MAJOR < 3 || (PETSC_VERSION_MAJOR==3 && PETSC_VERSION_MINOR < 5))
              ! The functions MatMumpsSetICNTL were introduced in PETSc 3.5.
              ! For earlier versions, we can achieve a similar result with the following hack:
-             call PetscOptionsInsertString("-mat_mumps_cntl_1 1e-6 -mat_mumps_icntl_4 2", ierr)
+             call PetscOptionsInsertString("-mat_mumps_icntl_4 2", ierr)
 #endif
           case (2)
              call PCFactorSetMatSolverType(preconditionerContext, MATSOLVERSUPERLU_DIST, ierr)
@@ -361,11 +361,11 @@ contains
 
        !if (isAParallelDirectSolverInstalled .and. (whichParallelSolverToFactorPreconditioner==1)) then
        if (actualSolverType == MATSOLVERMUMPS) then
-          ! When mumps is the solver, it is very handy to set mumps's control parameter CNTL(1) to a number like 1e-6.
-          ! CNTL(1) is a threshhold for pivoting. For the default value of 0.01, there is a lot of pivoting.
-          ! This causes memory demands to increase beyond mumps's initial estimate, causing errors (INFO(1)=-9).
+          ! CNTL(1) is mumps's threshold for pivoting. A value like 1e-6 saves some memory, but then the factorization
+          ! can be so inaccurate that the solution is wrong although KSP reports convergence, for example in
+          ! HSX_PASCollisions_DKESTrajectories. Hence we use mumps's default 0.01. If the pivoting exceeds mumps's initial
+          ! memory estimate (INFO(1)=-9), ICNTL(14) is increased below.
           ! If we set CNTL(1) all the way to 0, there is sometimes an error about a zero pivot.
-          ! The setting CNTL(1)=1e-6 seems robust.
           ! I notice that if CNTL(1) is smaller, like 1e-15, the Fokker-Planck calculations work find but pitch-angle-scattering calculations
           ! fail. There might be value in using different values of CNTL(1) for FP vs PAS.
 
@@ -386,11 +386,21 @@ contains
           ! SNESSetFromOptions was called above rather than below.
 
           mumps_which_cntl = 1
-          mumps_value = 1.e-6
+          mumps_value = 0.01
           call MatMumpsSetCntl(factorMat,mumps_which_cntl,mumps_value,ierr)
           if (discreteAdjointOption .eqv. .false.) then
             call MatMumpsSetCntl(factorMat_adjoint,mumps_which_cntl,mumps_value,ierr)
           end if
+
+#ifndef PETSC_HAVE_METIS
+          ! Without METIS, mumps orders the matrix with PORD, which crashes or takes hours in some stellarator cases.
+          ! AMF (2) is part of every mumps build.
+          mumps_which_cntl = 7
+          call MatMumpsSetIcntl(factorMat,mumps_which_cntl,2,ierr)
+          if (discreteAdjointOption .eqv. .false.) then
+            call MatMumpsSetIcntl(factorMat_adjoint,mumps_which_cntl,2,ierr)
+          end if
+#endif
 
           ! Turn on mumps diagnostic output:
           mumps_which_cntl = 4
