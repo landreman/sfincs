@@ -2021,10 +2021,10 @@
                                   do i=1,Nx
                                      !!M11(i,i) = M11(i,i) + (-oneHalf*nuDHatpol(iSpeciesA,i,itheta,izeta)*L*(L+1))
  !!Commented by AM 2018-01
-                                     M11(i,i) = M11(i,i) + (-oneHalf*nuDHatpol(iSpeciesA,i,itheta,izeta)*L*(L+1)  + Krook*2) !!Added by AM 2018-01
+                                     M11(i,i) = M11(i,i) + (-oneHalf*nuDHatpol(iSpeciesA,i,itheta,izeta)*(L*(L+1) + Krook*2)) !!Added by AM 2018-01
                                      !!M11J(i,i) = M11J(i,i) + (-oneHalf*nuDHatpolJ(iSpeciesA,i,itheta,izeta)*L*(L+1))
  !!Commented by AM 2018-01
-                                     M11J(i,i) = M11J(i,i) + (-oneHalf*nuDHatpolJ(iSpeciesA,i,itheta,izeta)*L*(L+1)  + Krook*2) !!Added by AM 2018-01
+                                     M11J(i,i) = M11J(i,i) + (-oneHalf*nuDHatpolJ(iSpeciesA,i,itheta,izeta)*(L*(L+1) + Krook*2)) !!Added by AM 2018-01
                                   end do
                                end if
                                
