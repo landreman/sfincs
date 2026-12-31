@@ -571,7 +571,7 @@
 
                       geometricFactor2 = 2.0 * BHat(ithetaRow,izeta) &
                       * (dBHat_sub_psi_dzeta(ithetaRow,izeta) - dBHat_sub_zeta_dpsiHat(ithetaRow,izeta) &
-                      + diotadpsiHat*GHat*BHat_sup_theta(itheta,izetaRow)/(DHat(itheta,izetaRow)*iota*iota) )
+                      + diotadpsiHat*GHat*BHat_sup_theta(ithetaRow,izeta)/(DHat(ithetaRow,izeta)*iota*iota) )
                       ! Need to add shear term here!
                    case default
                       stop "Invalid magneticDriftScheme in d/dtheta term"
